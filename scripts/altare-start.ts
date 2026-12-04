@@ -4,6 +4,8 @@ import path from "node:path";
 
 const rootDir = process.cwd();
 const bunBin = process.execPath;
+const prismaBin = path.join(rootDir, "node_modules", "prisma", "build", "index.js");
+const nextBin = path.join(rootDir, "node_modules", "next", "dist", "bin", "next");
 const buildIdPath = path.join(rootDir, ".next", "BUILD_ID");
 const commitStampPath = path.join(rootDir, ".next", ".altare-built-commit");
 const port = process.env.SERVER_PORT || process.env.PORT || "3000";
@@ -53,16 +55,25 @@ if (!process.env.DATABASE_URL) {
     process.exit(1);
 }
 
-runStep("Menyiapkan Prisma Client", ["x", "prisma", "generate"]);
-runStep("Sinkronisasi skema database PostgreSQL", ["x", "prisma", "db", "push"]);
+if (!fs.existsSync(prismaBin) || !fs.existsSync(nextBin)) {
+    console.error(
+        "[altare-start] ERROR: Dependensi belum terpasang lengkap (prisma/next tidak ditemukan di node_modules)."
+    );
+    process.exit(1);
+}
+
+runStep("Menyiapkan Prisma Client (lokal)", [prismaBin, "generate"]);
+runStep("Sinkronisasi skema database PostgreSQL", [prismaBin, "db", "push"]);
 
 if (process.env.AUTO_SEED === "1" || process.env.AUTO_SEED === "true") {
-    runStep("Mengisi data awal jika database masih kosong", ["run", "seed"]);
+    runStep("Mengisi data awal jika database masih kosong", [
+        path.join(rootDir, "prisma", "seed.ts"),
+    ]);
 }
 
 const currentCommit = getCurrentCommitHash();
 if (needsBuild(currentCommit)) {
-    runStep("Membangun aplikasi Next.js (production build)", ["run", "build"]);
+    runStep("Membangun aplikasi Next.js (production build)", [nextBin, "build"]);
     if (currentCommit) {
         fs.mkdirSync(path.dirname(commitStampPath), { recursive: true });
         fs.writeFileSync(commitStampPath, currentCommit, "utf8");
@@ -72,7 +83,7 @@ if (needsBuild(currentCommit)) {
 }
 
 console.log(`[altare-start] Menjalankan Next.js di 0.0.0.0:${port}...`);
-const child = spawn(bunBin, ["x", "next", "start", "-H", "0.0.0.0", "-p", port], {
+const child = spawn(bunBin, [nextBin, "start", "-H", "0.0.0.0", "-p", port], {
     cwd: rootDir,
     stdio: "inherit",
     env: {
