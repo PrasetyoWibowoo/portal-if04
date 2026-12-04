@@ -1,0 +1,96 @@
+import { spawn, spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+
+const rootDir = process.cwd();
+const bunBin = process.execPath;
+const buildIdPath = path.join(rootDir, ".next", "BUILD_ID");
+const commitStampPath = path.join(rootDir, ".next", ".altare-built-commit");
+const port = process.env.SERVER_PORT || process.env.PORT || "3000";
+
+function runStep(label: string, args: string[]): void {
+    console.log(`[altare-start] ${label}...`);
+    const result = spawnSync(bunBin, args, {
+        cwd: rootDir,
+        stdio: "inherit",
+        env: process.env,
+    });
+    if (result.status !== 0) {
+        console.error(
+            `[altare-start] Gagal pada tahap "${label}" (exit ${result.status ?? 1}).`
+        );
+        process.exit(result.status ?? 1);
+    }
+}
+
+function getCurrentCommitHash(): string | null {
+    const res = spawnSync("git", ["rev-parse", "HEAD"], {
+        cwd: rootDir,
+        encoding: "utf8",
+    });
+    if (res.status === 0 && res.stdout) {
+        return res.stdout.trim();
+    }
+    return null;
+}
+
+function needsBuild(currentCommit: string | null): boolean {
+    if (!fs.existsSync(buildIdPath)) return true;
+    if (!currentCommit) return false;
+    if (!fs.existsSync(commitStampPath)) return true;
+    try {
+        const lastBuiltCommit = fs.readFileSync(commitStampPath, "utf8").trim();
+        return lastBuiltCommit !== currentCommit;
+    } catch {
+        return true;
+    }
+}
+
+if (!process.env.DATABASE_URL) {
+    console.error(
+        "[altare-start] ERROR: DATABASE_URL belum diset. Buat file .env di Files atau isi Environment Variables."
+    );
+    process.exit(1);
+}
+
+runStep("Menyiapkan Prisma Client", ["x", "prisma", "generate"]);
+runStep("Sinkronisasi skema database PostgreSQL", ["x", "prisma", "db", "push"]);
+
+if (process.env.AUTO_SEED === "1" || process.env.AUTO_SEED === "true") {
+    runStep("Mengisi data awal jika database masih kosong", ["run", "seed"]);
+}
+
+const currentCommit = getCurrentCommitHash();
+if (needsBuild(currentCommit)) {
+    runStep("Membangun aplikasi Next.js (production build)", ["run", "build"]);
+    if (currentCommit) {
+        fs.mkdirSync(path.dirname(commitStampPath), { recursive: true });
+        fs.writeFileSync(commitStampPath, currentCommit, "utf8");
+    }
+} else {
+    console.log("[altare-start] Build Next.js sudah terbaru, melewati next build.");
+}
+
+console.log(`[altare-start] Menjalankan Next.js di 0.0.0.0:${port}...`);
+const child = spawn(bunBin, ["x", "next", "start", "-H", "0.0.0.0", "-p", port], {
+    cwd: rootDir,
+    stdio: "inherit",
+    env: {
+        ...process.env,
+        NODE_ENV: "production",
+        PORT: port,
+    },
+});
+
+const forwardSignal = (signal: NodeJS.Signals) => {
+    if (!child.killed) {
+        child.kill(signal);
+    }
+};
+
+process.on("SIGINT", () => forwardSignal("SIGINT"));
+process.on("SIGTERM", () => forwardSignal("SIGTERM"));
+
+child.on("exit", (code) => {
+    process.exit(code ?? 0);
+});
