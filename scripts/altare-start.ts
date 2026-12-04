@@ -4,6 +4,7 @@ import path from "node:path";
 
 const rootDir = process.cwd();
 const bunBin = process.execPath;
+const packageJsonPath = path.join(rootDir, "package.json");
 const prismaBin = path.join(rootDir, "node_modules", "prisma", "build", "index.js");
 const nextBin = path.join(rootDir, "node_modules", "next", "dist", "bin", "next");
 const buildIdPath = path.join(rootDir, ".next", "BUILD_ID");
@@ -48,6 +49,17 @@ function needsBuild(currentCommit: string | null): boolean {
     }
 }
 
+if (!fs.existsSync(packageJsonPath)) {
+    const entries = fs.readdirSync(rootDir).join(", ");
+    console.error(
+        `[altare-start] ERROR: package.json tidak ditemukan di ${rootDir}. Isi folder saat ini: [${entries}]`
+    );
+    console.error(
+        "[altare-start] Pastikan seluruh isi repo (package.json, src, prisma, scripts) ada langsung di /home/container, bukan di dalam subfolder."
+    );
+    process.exit(1);
+}
+
 if (!process.env.DATABASE_URL) {
     console.error(
         "[altare-start] ERROR: DATABASE_URL belum diset. Buat file .env di Files atau isi Environment Variables."
@@ -56,8 +68,19 @@ if (!process.env.DATABASE_URL) {
 }
 
 if (!fs.existsSync(prismaBin) || !fs.existsSync(nextBin)) {
+    console.log(
+        "[altare-start] Dependensi prisma/next belum ditemukan di node_modules, menjalankan bun install..."
+    );
+    runStep("Memasang dependensi (bun install)", ["install"]);
+}
+
+if (!fs.existsSync(prismaBin) || !fs.existsSync(nextBin)) {
+    const nmPath = path.join(rootDir, "node_modules");
+    const nmEntries = fs.existsSync(nmPath)
+        ? fs.readdirSync(nmPath).slice(0, 30).join(", ")
+        : "folder node_modules tidak ada";
     console.error(
-        "[altare-start] ERROR: Dependensi belum terpasang lengkap (prisma/next tidak ditemukan di node_modules)."
+        `[altare-start] ERROR: Dependensi masih belum lengkap setelah bun install. Isi node_modules: [${nmEntries}]`
     );
     process.exit(1);
 }
