@@ -33,7 +33,7 @@ async function main() {
             endTime: "09:30",
             courseName: "Algoritma dan Pemrograman 1",
             room: "R. Kuliah 201 (Gedung B Lt. 2)",
-            lecturer: "Dr. Hendra Wijaya, M.Kom. (CAK1BAB3)",
+            lecturer: "Eka Sahputra (CAK1BAB3) [EKS]",
         },
         {
             dayOfWeek: 1,
@@ -41,7 +41,7 @@ async function main() {
             endTime: "16:30",
             courseName: "Praktikum Algoritma dan Pemrograman 1",
             room: "Lab Komputer IF-1 (Gedung B Lt. 1)",
-            lecturer: "Tim Dosen & Asisten Lab (CAK1BAB3)",
+            lecturer: "Eka Sahputra & Asisten Lab (CAK1BAB3) [EKS]",
         },
 
         // SELASA (2)
@@ -51,7 +51,7 @@ async function main() {
             endTime: "10:30",
             courseName: "Matematika Diskrit",
             room: "Ruang Kuliah 301 (Gedung C Lt. 3)",
-            lecturer: "Dr. Bambang Suryono, M.Sc. (CAK1EAB3)",
+            lecturer: "Yogo Dwi Prasetyo (CAK1EAB3) [YDO]",
         },
         {
             dayOfWeek: 2,
@@ -59,7 +59,7 @@ async function main() {
             endTime: "16:30",
             courseName: "Kalkulus",
             room: "Ruang Kuliah 302 (Gedung C Lt. 3)",
-            lecturer: "Ir. Aditya Pratama, M.Mat. (CAK1CAB3)",
+            lecturer: "Dian Kartika Sari (CAK1CAB3) [DKI]",
         },
 
         // RABU (3)
@@ -69,7 +69,7 @@ async function main() {
             endTime: "09:30",
             courseName: "Statistika",
             room: "Ruang Kuliah 204 (Gedung A Lt. 2)",
-            lecturer: "Dr. Wahyu Hidayat, M.Si. (CAK1HDB2)",
+            lecturer: "Aminatus Sa'adah (CAK1HDB2) [AMS]",
         },
 
         // KAMIS (4)
@@ -79,7 +79,7 @@ async function main() {
             endTime: "08:30",
             courseName: "Agama Islam",
             room: "Ruang Kuliah Utama 101 (Gedung Rektorat)",
-            lecturer: "Drs. H. Ahmad Fauzi, M.Ag. (UAKXACB2)",
+            lecturer: "Rosyida Nur Azizah (UAKXACB2) [RON]",
         },
         {
             dayOfWeek: 4,
@@ -87,7 +87,7 @@ async function main() {
             endTime: "15:30",
             courseName: "Logika Matematika",
             room: "Ruang Kuliah 205 (Gedung B Lt. 2)",
-            lecturer: "Siti Rahma, S.Si., M.Kom. (CAK1DAB3)",
+            lecturer: "Muhammad Raafi'u Firmansyah (CAK1DAB3) [MRZ]",
         },
 
         // JUM'AT (5)
@@ -97,7 +97,7 @@ async function main() {
             endTime: "09:30",
             courseName: "Pancasila",
             room: "Ruang Kuliah 102 (Gedung C Lt. 1)",
-            lecturer: "Arif Munandar, S.H., M.H. (UBKXBCB2)",
+            lecturer: "Mochammad Tholluth Syaifulloh (UBKXBCB2) [AUS]",
         },
         {
             dayOfWeek: 5,
@@ -105,7 +105,7 @@ async function main() {
             endTime: "16:30",
             courseName: "Pendidikan Karakter",
             room: "Auditorium Lantai 2 (Gedung Utama)",
-            lecturer: "Dian Kusuma, S.Psi., M.M. (CAK1GDB2)",
+            lecturer: "Dedy Agung Prabowo (CAK1GDB2) [DAP]",
         },
     ];
 

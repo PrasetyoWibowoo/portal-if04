@@ -37,13 +37,48 @@ function getCurrentCommitHash(): string | null {
     return null;
 }
 
+function getLatestMtimeMs(targetPath: string): number {
+    if (!fs.existsSync(targetPath)) return 0;
+    const stat = fs.statSync(targetPath);
+    if (!stat.isDirectory()) return stat.mtimeMs;
+
+    let latest = stat.mtimeMs;
+    for (const entry of fs.readdirSync(targetPath, { withFileTypes: true })) {
+        const full = path.join(targetPath, entry.name);
+        const childMtime = entry.isDirectory()
+            ? getLatestMtimeMs(full)
+            : fs.statSync(full).mtimeMs;
+        if (childMtime > latest) {
+            latest = childMtime;
+        }
+    }
+    return latest;
+}
+
 function needsBuild(currentCommit: string | null): boolean {
     if (!fs.existsSync(buildIdPath)) return true;
-    if (!currentCommit) return false;
-    if (!fs.existsSync(commitStampPath)) return true;
+    if (currentCommit) {
+        if (!fs.existsSync(commitStampPath)) return true;
+        try {
+            const lastBuiltCommit = fs.readFileSync(commitStampPath, "utf8").trim();
+            return lastBuiltCommit !== currentCommit;
+        } catch {
+            return true;
+        }
+    }
+
+    // Jika deploy via ZIP (tanpa folder .git), bandingkan waktu ubah file terbaru vs .next/BUILD_ID
     try {
-        const lastBuiltCommit = fs.readFileSync(commitStampPath, "utf8").trim();
-        return lastBuiltCommit !== currentCommit;
+        const buildTime = fs.statSync(buildIdPath).mtimeMs;
+        const watchTargets = [
+            path.join(rootDir, "src"),
+            path.join(rootDir, "public"),
+            path.join(rootDir, "prisma", "schema.prisma"),
+            path.join(rootDir, "package.json"),
+            path.join(rootDir, "next.config.ts"),
+        ];
+        const latestSourceTime = Math.max(...watchTargets.map(getLatestMtimeMs));
+        return latestSourceTime > buildTime;
     } catch {
         return true;
     }

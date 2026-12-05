@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Widget IF-04</string>
+    <string name="widget_jadwal_label">Jadwal IF-04 (Kelas &amp; Ruang)</string>
+    <string name="widget_tugas_label">Tugas IF-04 (Deadline)</string>
+    <string name="widget_jadwal_desc">Menampilkan mata kuliah yang sedang berlangsung atau berikutnya beserta ruang kelas IF-04.</string>
+    <string name="widget_tugas_desc">Menampilkan daftar tugas aktif dan tenggat waktu terdekat kelas IF-04.</string>
+    <string name="refresh_desc">Muat ulang data widget</string>
+</resources>

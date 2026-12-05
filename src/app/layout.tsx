@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { ToastProvider } from "@/components/Toast";
 import { SplashScreen } from "@/components/SplashScreen";
 import { MotionProvider } from "@/components/MotionProvider";
+import { PwaManager } from "@/components/PwaManager";
 
 const plexSans = IBM_Plex_Sans({
   variable: "--font-plex-sans",
@@ -33,6 +34,21 @@ export const metadata: Metadata = {
   title: "Portal Kelas IF-04 | Jadwal Kuliah & Tugas",
   description:
     "Portal ringkas jadwal kuliah dan pelacak tugas mahasiswa IF-04 semester ganjil (mahasiswa baru).",
+  applicationName: "Portal Kelas IF-04",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Portal IF-04",
+  },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [
+      { url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
 };
 
 export default function RootLayout({
@@ -57,6 +73,7 @@ export default function RootLayout({
         <ThemeProvider>
           <MotionProvider>
             <ToastProvider>
+              <PwaManager />
               <SplashScreen />
               {children}
             </ToastProvider>

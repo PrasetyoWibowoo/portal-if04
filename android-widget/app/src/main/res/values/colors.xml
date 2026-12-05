@@ -1,0 +1,13 @@
+<resources>
+    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_border">#E4E4E7</color>
+    <color name="surface_muted">#F4F4F5</color>
+    <color name="text_primary">#09090B</color>
+    <color name="text_muted">#52525B</color>
+    <color name="accent_emerald">#047857</color>
+    <color name="emerald_bg">#D1FAE5</color>
+    <color name="amber_text">#B45309</color>
+    <color name="amber_bg">#FEF3C7</color>
+    <color name="rose_text">#BE123C</color>
+    <color name="rose_bg">#FFE4E6</color>
+</resources>

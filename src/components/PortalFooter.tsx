@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { LMS_SUBMISSION_URL } from "@/lib/schedule-utils";
 import { ScrollToTopButton } from "@/components/ScrollToTopButton";
+import { InstallPortalTrigger } from "@/components/InstallPortalTrigger";
 
 /**
  * Footer ringkas bersama untuk halaman publik Portal Kelas IF-04.
@@ -33,6 +34,7 @@ export function PortalFooter() {
                         >
                             Tugas
                         </Link>
+                        <InstallPortalTrigger />
                         <a
                             href={LMS_SUBMISSION_URL}
                             target="_blank"

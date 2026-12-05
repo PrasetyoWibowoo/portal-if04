@@ -51,3 +51,12 @@ next-env.d.ts
 /anti-slop/
 /skills-lock.json
 /CLAUDE.md
+
+# android studio widget build artifacts
+/android-widget/.gradle/
+/android-widget/.idea/
+/android-widget/build/
+/android-widget/app/build/
+/android-widget/local.properties
+/android-widget/*.iml
+/android-widget/app/*.iml
