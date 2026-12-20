@@ -57,7 +57,9 @@ export function InstallAppModal({ isOpen, onClose }: InstallAppModalProps) {
                 : "/widgets/if04-tugas-widget.js";
 
         try {
-            const res = await fetch(scriptPath);
+            const res = await fetch(`${scriptPath}?v=${Date.now()}`, {
+                cache: "no-store",
+            });
             if (!res.ok) throw new Error("Gagal mengambil skrip");
             let code = await res.text();
             const origin = window.location.origin;
@@ -73,8 +75,8 @@ export function InstallAppModal({ isOpen, onClose }: InstallAppModalProps) {
                 copyTimerRef.current = window.setTimeout(() => setCopiedScript(null), 2500);
                 showToast(
                     kind === "jadwal"
-                        ? "Skrip Widget Jadwal & Ruang berhasil disalin."
-                        : "Skrip Widget Daftar Tugas berhasil disalin.",
+                        ? "Skrip Widget Jadwal & Ruang terbaru berhasil disalin."
+                        : "Skrip Widget Daftar Tugas terbaru berhasil disalin.",
                     "success"
                 );
             } else {
@@ -226,7 +228,7 @@ export function InstallAppModal({ isOpen, onClose }: InstallAppModalProps) {
                 ) : (
                     <div className="space-y-4">
                         <div className="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 text-xs text-zinc-600 dark:text-zinc-400">
-                            Widget layar utama tersedia dalam 2 widget terpisah:{" "}
+                            Tersedia 2 widget terpisah:{" "}
                             <strong className="text-zinc-900 dark:text-zinc-100">
                                 Jadwal Berlangsung + Ruangan
                             </strong>{" "}
@@ -234,7 +236,7 @@ export function InstallAppModal({ isOpen, onClose }: InstallAppModalProps) {
                             <strong className="text-zinc-900 dark:text-zinc-100">
                                 Daftar Tugas Aktif
                             </strong>
-                            .
+                            . Keduanya kini bebas simbol rusak, mendukung tautan per baris, cache offline, dan pengingat notifikasi otomatis.
                         </div>
 
                         <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg p-3.5 space-y-3 bg-white dark:bg-zinc-950/40">
@@ -247,7 +249,10 @@ export function InstallAppModal({ isOpen, onClose }: InstallAppModalProps) {
                                     <strong className="text-zinc-900 dark:text-zinc-200">
                                         Scriptable
                                     </strong>{" "}
-                                    di App Store. 2. Salin skrip widget di bawah ini lalu buat script baru di Scriptable. 3. Tambah Widget Scriptable di Home Screen dan pilih skripnya.
+                                    di App Store. 2. Salin atau unduh skrip terbaru di bawah, lalu tempel ke script baru (ganti isi skrip lama jika memperbarui). 3. Tambah Widget Scriptable di Home Screen dan pilih skripnya.
+                                </p>
+                                <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                                    Notifikasi iOS aktif otomatis saat skrip dijalankan/diperbarui (bisa ditambah Automation di aplikasi Shortcuts Apple agar jalan tiap pagi untuk pengingat 15 menit sebelum kuliah beserta ruangan).
                                 </p>
                             </div>
 
@@ -278,38 +283,79 @@ export function InstallAppModal({ isOpen, onClose }: InstallAppModalProps) {
                                     <span>Salin Widget Tugas</span>
                                 </button>
                             </div>
+
+                            <div className="flex flex-wrap items-center gap-3 text-xs">
+                                <a
+                                    href="/widgets/if04-jadwal-widget.js"
+                                    download="if04-jadwal-widget.js"
+                                    className="min-h-[44px] inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-300 hover:underline"
+                                >
+                                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                                    <span>Unduh .js Jadwal</span>
+                                </a>
+                                <a
+                                    href="/widgets/if04-tugas-widget.js"
+                                    download="if04-tugas-widget.js"
+                                    className="min-h-[44px] inline-flex items-center gap-1 font-semibold text-zinc-700 dark:text-zinc-300 hover:underline"
+                                >
+                                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                                    <span>Unduh .js Tugas</span>
+                                </a>
+                            </div>
                         </div>
 
-                        <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg p-3.5 space-y-2 bg-white dark:bg-zinc-950/40">
-                            <h3 className="text-xs font-bold text-zinc-950 dark:text-zinc-50">
-                                Android (APK Widget Terpisah)
-                            </h3>
-                            <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                                Pasang file APK pendamping{" "}
-                                <strong className="text-zinc-900 dark:text-zinc-200">
-                                    Widget IF-04
-                                </strong>{" "}
-                                yang dibagikan pengurus kelas, lalu tekan &amp; tahan layar utama HP &gt; pilih{" "}
-                                <strong className="text-zinc-900 dark:text-zinc-200">Widget</strong>{" "}
-                                &gt; pasang widget{" "}
-                                <strong className="text-zinc-900 dark:text-zinc-200">
-                                    Jadwal IF-04
-                                </strong>{" "}
-                                dan{" "}
-                                <strong className="text-zinc-900 dark:text-zinc-200">
-                                    Tugas IF-04
-                                </strong>
-                                .
-                            </p>
+                        <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg p-3.5 space-y-3 bg-white dark:bg-zinc-950/40">
+                            <div className="space-y-1">
+                                <h3 className="text-xs font-bold text-zinc-950 dark:text-zinc-50">
+                                    Android (APK Widget Terpisah + Notifikasi)
+                                </h3>
+                                <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                                    Unduh dan pasang file APK pendamping{" "}
+                                    <strong className="text-zinc-900 dark:text-zinc-200">
+                                        Widget IF-04
+                                    </strong>
+                                    , buka aplikasinya untuk mengaktifkan izin notifikasi dan memasang widget{" "}
+                                    <strong className="text-zinc-900 dark:text-zinc-200">
+                                        Jadwal IF-04
+                                    </strong>{" "}
+                                    serta{" "}
+                                    <strong className="text-zinc-900 dark:text-zinc-200">
+                                        Tugas IF-04
+                                    </strong>{" "}
+                                    (setiap baris tugas, ruangan, tombol refresh, LMS, dan pintasan jadwal/tugas langsung aktif).
+                                </p>
+                            </div>
+
                             <a
-                                href="/api/widget"
+                                href="https://github.com/PrasetyoWibowoo/portal-if04/releases/download/android-widget-latest/portal-if04-widget.apk"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:underline"
+                                className="w-full min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-emerald-500 dark:text-zinc-950 dark:hover:bg-emerald-400 transition-colors inline-flex items-center justify-center gap-2"
                             >
-                                <span>Lihat data JSON Widget (/api/widget)</span>
-                                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                                <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+                                <span>Unduh APK Widget Android (.apk)</span>
                             </a>
+
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+                                <a
+                                    href="https://github.com/PrasetyoWibowoo/portal-if04/releases/tag/android-widget-latest"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="min-h-[44px] inline-flex items-center gap-1.5 font-semibold text-zinc-700 dark:text-zinc-300 hover:underline"
+                                >
+                                    <span>Halaman Rilis GitHub</span>
+                                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                                </a>
+                                <a
+                                    href="/api/widget"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="min-h-[44px] inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-300 hover:underline"
+                                >
+                                    <span>Data JSON (/api/widget)</span>
+                                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                                </a>
+                            </div>
                         </div>
                     </div>
                 )}

@@ -261,6 +261,50 @@ export function getTodayClassStatus(
     return { type: "done", message: "Semua kelas hari ini selesai" };
 }
 
+export function extractLecturerCode(lecturer: string | null | undefined): string {
+    if (!lecturer) return "";
+    const bracketMatches = lecturer.match(/\[([^\]]+)\]/g);
+    if (bracketMatches && bracketMatches.length > 0) {
+        return bracketMatches[bracketMatches.length - 1].replace(/[\[\]]/g, "").trim();
+    }
+    return lecturer.trim();
+}
+
+export interface NextScheduledClassInfo {
+    dayOfWeek: number;
+    dayLabel: string;
+    daysAhead: number;
+    schedule: Schedule;
+}
+
+/**
+ * Mencari jadwal kuliah berikutnya pada hari-hari setelah hari ini (untuk widget
+ * dan ringkasan saat kelas hari ini sudah selesai atau akhir pekan).
+ */
+export function getNextScheduledClass(
+    schedules: Schedule[],
+    now: Date = new Date()
+): NextScheduledClassInfo | null {
+    if (!schedules || schedules.length === 0) return null;
+    const today = getIsoDayOfWeek(now);
+
+    for (let offset = 1; offset <= 7; offset++) {
+        const targetDay = ((today - 1 + offset) % 7) + 1;
+        const candidates = schedules
+            .filter((s) => s.dayOfWeek === targetDay)
+            .sort((a, b) => a.startTime.localeCompare(b.startTime));
+        if (candidates.length > 0) {
+            return {
+                dayOfWeek: targetDay,
+                dayLabel: getDayName(targetDay),
+                daysAhead: offset,
+                schedule: candidates[0],
+            };
+        }
+    }
+    return null;
+}
+
 export function applyStudentProgressToTasks(
     tasks: Task[],
     progressMap?: Record<string, boolean>

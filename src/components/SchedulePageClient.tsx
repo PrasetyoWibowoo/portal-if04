@@ -42,6 +42,7 @@ interface SchedulePageClientProps {
     initialSchedules: Schedule[];
     initialTasks: Task[];
     initialStudent: StudentProfileDTO | null;
+    initialDayOverride?: number | null;
     loadError?: string | null;
 }
 
@@ -49,6 +50,7 @@ export function SchedulePageClient({
     initialSchedules,
     initialTasks,
     initialStudent,
+    initialDayOverride = null,
     loadError = null,
 }: SchedulePageClientProps) {
     const router = useRouter();
@@ -72,9 +74,12 @@ export function SchedulePageClient({
         [initialSchedules, todayDayOfWeek]
     );
 
-    const [selectedDay, setSelectedDay] = useState<number>(() =>
-        hasTodaySchedules ? todayDayOfWeek : 0
-    );
+    const [selectedDay, setSelectedDay] = useState<number>(() => {
+        if (initialDayOverride !== null && initialDayOverride >= 0 && initialDayOverride <= 7) {
+            return initialDayOverride;
+        }
+        return hasTodaySchedules ? todayDayOfWeek : 0;
+    });
     const [searchQuery, setSearchQuery] = useState("");
     const [viewMode, setViewMode] = useState<"daily" | "matrix">("daily");
 
@@ -117,7 +122,7 @@ export function SchedulePageClient({
 
     return (
         <div className="min-h-screen flex flex-col bg-[#fafafa] dark:bg-[#09090b]">
-            <Navbar tasks={effectiveTasks} />
+            <Navbar tasks={effectiveTasks} schedules={initialSchedules} />
 
             <PageTransition>
             <main

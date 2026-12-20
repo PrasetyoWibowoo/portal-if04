@@ -24,7 +24,7 @@ async function main() {
         await prisma.task.deleteMany();
     }
 
-    // 1. Data Jadwal Kuliah Semester (Sesuai Timetable Resmi IF-04)
+    // 1. Data Jadwal Kuliah Semester (Sesuai Timetable Resmi PS1IF-14-REG-04)
     const schedules = [
         // SENIN (1)
         {
@@ -32,7 +32,7 @@ async function main() {
             startTime: "07:30",
             endTime: "09:30",
             courseName: "Algoritma dan Pemrograman 1",
-            room: "R. Kuliah 201 (Gedung B Lt. 2)",
+            room: "IOT-202",
             lecturer: "Eka Sahputra (CAK1BAB3) [EKS]",
         },
         {
@@ -40,7 +40,7 @@ async function main() {
             startTime: "13:30",
             endTime: "16:30",
             courseName: "Praktikum Algoritma dan Pemrograman 1",
-            room: "Lab Komputer IF-1 (Gedung B Lt. 1)",
+            room: "L-MM",
             lecturer: "Eka Sahputra & Asisten Lab (CAK1BAB3) [EKS]",
         },
 
@@ -50,7 +50,7 @@ async function main() {
             startTime: "07:30",
             endTime: "10:30",
             courseName: "Matematika Diskrit",
-            room: "Ruang Kuliah 301 (Gedung C Lt. 3)",
+            room: "REK-306",
             lecturer: "Yogo Dwi Prasetyo (CAK1EAB3) [YDO]",
         },
         {
@@ -58,7 +58,7 @@ async function main() {
             startTime: "13:30",
             endTime: "16:30",
             courseName: "Kalkulus",
-            room: "Ruang Kuliah 302 (Gedung C Lt. 3)",
+            room: "REK-307",
             lecturer: "Dian Kartika Sari (CAK1CAB3) [DKI]",
         },
 
@@ -68,7 +68,7 @@ async function main() {
             startTime: "07:30",
             endTime: "09:30",
             courseName: "Statistika",
-            room: "Ruang Kuliah 204 (Gedung A Lt. 2)",
+            room: "REK-305",
             lecturer: "Aminatus Sa'adah (CAK1HDB2) [AMS]",
         },
 
@@ -78,7 +78,7 @@ async function main() {
             startTime: "06:30",
             endTime: "08:30",
             courseName: "Agama Islam",
-            room: "Ruang Kuliah Utama 101 (Gedung Rektorat)",
+            room: "REK-301",
             lecturer: "Rosyida Nur Azizah (UAKXACB2) [RON]",
         },
         {
@@ -86,7 +86,7 @@ async function main() {
             startTime: "12:30",
             endTime: "15:30",
             courseName: "Logika Matematika",
-            room: "Ruang Kuliah 205 (Gedung B Lt. 2)",
+            room: "REK-306",
             lecturer: "Muhammad Raafi'u Firmansyah (CAK1DAB3) [MRZ]",
         },
 
@@ -96,15 +96,15 @@ async function main() {
             startTime: "07:30",
             endTime: "09:30",
             courseName: "Pancasila",
-            room: "Ruang Kuliah 102 (Gedung C Lt. 1)",
-            lecturer: "Mochammad Tholluth Syaifulloh (UBKXBCB2) [AUS]",
+            room: "REK-401",
+            lecturer: "Mochammad Tholluth Syaifulloh (UBKXBCB2) [AUS / MCI]",
         },
         {
             dayOfWeek: 5,
             startTime: "14:30",
             endTime: "16:30",
             courseName: "Pendidikan Karakter",
-            room: "Auditorium Lantai 2 (Gedung Utama)",
+            room: "IOT-102",
             lecturer: "Dedy Agung Prabowo (CAK1GDB2) [DAP]",
         },
     ];

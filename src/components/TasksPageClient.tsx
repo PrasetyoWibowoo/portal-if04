@@ -159,7 +159,7 @@ export function TasksPageClient({
 
     return (
         <div className="min-h-screen flex flex-col bg-[#fafafa] dark:bg-[#09090b]">
-            <Navbar tasks={effectiveTasks} />
+            <Navbar tasks={effectiveTasks} schedules={initialSchedules} />
 
             <PageTransition>
             <main

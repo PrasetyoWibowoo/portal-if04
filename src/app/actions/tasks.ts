@@ -1,7 +1,7 @@
 "use server";
 
 import { isAdminAuthenticated } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { prisma, withDbRetry } from "@/lib/prisma";
 import { revalidatePortalRoutes } from "@/lib/portal-revalidate";
 import { LMS_SUBMISSION_URL } from "@/lib/schedule-utils";
 
@@ -22,10 +22,12 @@ export async function getTasks(filter: "all" | "active" | "completed" = "all") {
                     ? { isCompleted: true }
                     : {};
 
-        const tasks = await prisma.task.findMany({
-            where: whereClause,
-            orderBy: { deadline: "asc" },
-        });
+        const tasks = await withDbRetry(() =>
+            prisma.task.findMany({
+                where: whereClause,
+                orderBy: { deadline: "asc" },
+            })
+        );
         return { success: true, data: tasks };
     } catch (error) {
         console.error("Gagal mengambil daftar tugas:", error);

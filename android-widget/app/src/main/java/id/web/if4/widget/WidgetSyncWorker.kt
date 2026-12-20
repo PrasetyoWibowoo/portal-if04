@@ -22,6 +22,9 @@ class WidgetSyncWorker(
         val payload = fresh ?: WidgetRepository.loadCached(applicationContext)
         JadwalWidgetProvider.updateAllWidgets(applicationContext, payload)
         TugasWidgetProvider.updateAllWidgets(applicationContext, payload)
+        if (fresh != null) {
+            WidgetNotificationHelper.processNotifications(applicationContext, fresh)
+        }
         return if (fresh != null) Result.success() else Result.retry()
     }
 

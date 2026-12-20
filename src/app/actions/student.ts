@@ -1,7 +1,7 @@
 "use server";
 
 import { Prisma } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import { prisma, withDbRetry } from "@/lib/prisma";
 import { revalidatePortalRoutes } from "@/lib/portal-revalidate";
 import {
     clearRateLimit,
@@ -47,19 +47,21 @@ export async function getCurrentStudentSession(): Promise<StudentProfileDTO | nu
         const studentId = await getStudentIdFromSession();
         if (!studentId) return null;
 
-        const student = await prisma.student.findUnique({
-            where: { id: studentId },
-            select: {
-                id: true,
-                displayName: true,
-                progress: {
-                    select: {
-                        taskId: true,
-                        isCompleted: true,
+        const student = await withDbRetry(() =>
+            prisma.student.findUnique({
+                where: { id: studentId },
+                select: {
+                    id: true,
+                    displayName: true,
+                    progress: {
+                        select: {
+                            taskId: true,
+                            isCompleted: true,
+                        },
                     },
                 },
-            },
-        });
+            })
+        );
 
         if (!student) return null;
 

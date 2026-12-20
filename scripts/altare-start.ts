@@ -129,6 +129,13 @@ if (process.env.AUTO_SEED === "1" || process.env.AUTO_SEED === "true") {
     ]);
 }
 
+const syncRoomsScript = path.join(rootDir, "scripts", "sync-official-rooms.ts");
+if (fs.existsSync(syncRoomsScript)) {
+    runStep("Memperbarui ruangan lama ke ruangan resmi PS1IF-14-REG-04", [
+        syncRoomsScript,
+    ]);
+}
+
 const currentCommit = getCurrentCommitHash();
 if (needsBuild(currentCommit)) {
     runStep("Membangun aplikasi Next.js (production build)", [nextBin, "build"]);

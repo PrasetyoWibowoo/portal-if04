@@ -1,4 +1,4 @@
-const CACHE_NAME = "if04-portal-v1";
+const CACHE_NAME = "if04-portal-v2";
 const PRECACHE_ASSETS = [
   "/icons/icon-192.png",
   "/icons/icon-512.png",
@@ -37,7 +37,11 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/admin") || url.pathname.startsWith("/api/")) {
+  if (
+    url.pathname.startsWith("/admin") ||
+    url.pathname.startsWith("/api/") ||
+    url.pathname.startsWith("/widgets/")
+  ) {
     return;
   }
 
@@ -80,4 +84,29 @@ self.addEventListener("fetch", (event) => {
         )
     );
   }
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const rawUrl = (event.notification.data && event.notification.data.url) || "/";
+  const targetUrl = new URL(rawUrl, self.location.origin).href;
+
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((clientList) => {
+        for (const client of clientList) {
+          if (client.url.startsWith(self.location.origin) && "focus" in client) {
+            if ("navigate" in client) {
+              client.navigate(targetUrl).catch(() => {});
+            }
+            return client.focus();
+          }
+        }
+        if (self.clients.openWindow) {
+          return self.clients.openWindow(targetUrl);
+        }
+        return undefined;
+      })
+  );
 });

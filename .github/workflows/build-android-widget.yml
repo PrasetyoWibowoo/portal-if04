@@ -1,0 +1,116 @@
+name: Build Android Widget APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "android-widget/**"
+      - ".github/workflows/build-android-widget.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-widget-build
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Ensure Android SDK 35 is installed
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=${SDK_ROOT}" >> "${GITHUB_ENV}"
+          echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "${GITHUB_ENV}"
+
+          SDKMANAGER=""
+          if command -v sdkmanager >/dev/null 2>&1; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          elif [ -x "${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          else
+            SDKMANAGER="$(find "${SDK_ROOT}/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
+          fi
+
+          if [ -z "${SDKMANAGER}" ]; then
+            echo "sdkmanager not found under ${SDK_ROOT}" >&2
+            exit 1
+          fi
+
+          set +o pipefail
+          yes | "${SDKMANAGER}" --sdk_root="${SDK_ROOT}" --licenses >/dev/null 2>&1 || true
+          set -o pipefail
+
+          "${SDKMANAGER}" --sdk_root="${SDK_ROOT}" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build Debug APK
+        run: gradle --no-daemon --stacktrace -p android-widget assembleDebug
+
+      - name: Prepare APK artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp android-widget/app/build/outputs/apk/debug/app-debug.apk dist/portal-if04-widget.apk
+          ls -lh dist/portal-if04-widget.apk
+          SHA="$(sha256sum dist/portal-if04-widget.apk | awk '{print $1}')"
+          SIZE="$(du -h dist/portal-if04-widget.apk | awk '{print $1}')"
+          echo "APK_SHA256=${SHA}" >> "${GITHUB_ENV}"
+          echo "APK_SIZE=${SIZE}" >> "${GITHUB_ENV}"
+
+      - name: Upload APK workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: portal-if04-widget-apk
+          path: dist/portal-if04-widget.apk
+          retention-days: 30
+
+      - name: Publish latest APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="android-widget-latest"
+          NOTES="$(cat <<EOF
+          APK Widget Android Portal Kelas IF-04 (build otomatis dari commit \`${GITHUB_SHA::7}\`).
+
+          - File: \`portal-if04-widget.apk\` (${APK_SIZE})
+          - SHA-256: \`${APK_SHA256}\`
+          - Fitur: Widget Jadwal (+ badge ruangan & kode dosen), Widget Daftar Tugas (bisa diketuk per baris), tombol refresh, pintasan LMS, pasang widget 1-ketuk, dan notifikasi lokal kelas/deadline.
+
+          Catatan pembaruan: jika versi sebelumnya sudah terpasang dan Android menolak instalasi karena perbedaan tanda tangan debug keystore, hapus dulu aplikasi Widget IF-04 lama lalu pasang APK terbaru ini.
+          EOF
+          )"
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" dist/portal-if04-widget.apk --clobber
+            gh release edit "${TAG}" --title "Widget Android IF-04 (Latest)" --notes "${NOTES}" --latest
+          else
+            gh release create "${TAG}" dist/portal-if04-widget.apk \
+              --title "Widget Android IF-04 (Latest)" \
+              --notes "${NOTES}" \
+              --target main \
+              --latest
+          fi

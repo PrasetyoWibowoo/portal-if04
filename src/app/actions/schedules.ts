@@ -1,7 +1,7 @@
 "use server";
 
 import { isAdminAuthenticated } from "@/lib/auth";
-import { prisma } from "@/lib/prisma";
+import { prisma, withDbRetry } from "@/lib/prisma";
 import { revalidatePortalRoutes } from "@/lib/portal-revalidate";
 import { parseTimeToMinutes } from "@/lib/schedule-utils";
 
@@ -56,9 +56,11 @@ function normalizeSchedulePayload(input: ScheduleInput) {
 
 export async function getSchedules() {
     try {
-        const schedules = await prisma.schedule.findMany({
-            orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
-        });
+        const schedules = await withDbRetry(() =>
+            prisma.schedule.findMany({
+                orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
+            })
+        );
         return { success: true, data: schedules };
     } catch (error) {
         console.error("Gagal mengambil jadwal kuliah:", error);

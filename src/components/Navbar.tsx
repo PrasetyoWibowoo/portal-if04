@@ -15,18 +15,20 @@ import {
     CheckSquare,
     Home,
 } from "lucide-react";
-import type { Task } from "@prisma/client";
+import type { Schedule, Task } from "@prisma/client";
 
 interface NavbarProps {
     isAdmin?: boolean;
     onLogout?: () => void;
     tasks?: Task[];
+    schedules?: Schedule[];
 }
 
 export function Navbar({
     isAdmin = false,
     onLogout,
     tasks = [],
+    schedules = [],
 }: NavbarProps) {
     const pathname = usePathname() || "/";
     const prefersReducedMotion = useSafeReducedMotion();
@@ -142,7 +144,7 @@ export function Navbar({
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                    {!isAdmin && <NewTaskNotification tasks={tasks} />}
+                    {!isAdmin && <NewTaskNotification tasks={tasks} schedules={schedules} />}
 
                     {isAdmin ? (
                         <div className="flex items-center gap-2">
